@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simuladores revalidas AP-ATI -> AISD-ATI Plan 2027</title>
+
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2333; --muted:#5d6779; --line:#e3e8f0;
+    --brand:#1f4fd1; --brand-2:#4f7cff; --brand-soft:#e9efff;
+    --ok:#138a52; --ok-soft:#e5f6ed; --warn:#b26a00; --warn-soft:#fff4e0;
+    --no:#b3261e; --na-soft:#f0f2f5;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+
+  /* Header */
+  .hero{background:linear-gradient(135deg,#1a3fae 0%,#2f63ea 60%,#5b8cff 100%);color:#fff;border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero small{text-transform:uppercase;letter-spacing:.08em;opacity:.85;font-weight:600;font-size:12px}
+  .hero h1{margin:4px 0 6px;font-size:clamp(20px,3vw,28px);line-height:1.2}
+  .hero p{margin:0;opacity:.92;max-width:760px}
+
+  /* Disclaimer */
+  .disclaimer{display:flex;gap:12px;align-items:flex-start;background:var(--warn-soft);border:1px solid #f3d29a;color:#5a3a00;border-radius:12px;padding:12px 14px;margin:16px 0}
+  .disclaimer svg{flex:0 0 22px;margin-top:1px}
+  .disclaimer strong{color:#3f2900}
+
+  /* Steps */
+  .step-title{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:17px;font-weight:700}
+  .step-num{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;flex:0 0 28px}
+
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt-card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 36px 8px 12px;text-align:left;box-shadow:var(--shadow);transition:.15s border-color,.15s transform;position:relative;color:var(--ink)}
+  .opt-card:hover{border-color:var(--brand-2);transform:translateY(-1px)}
+  .opt-card[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+  .opt-card[aria-pressed="true"]::after{content:"✓";position:absolute;top:50%;right:10px;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .opt-card .yr{font-size:17px;font-weight:800;color:var(--brand);line-height:1.2}
+  .opt-card .yr small{font-size:13px;font-weight:700}
+  .opt-card .ds{color:var(--muted);font-size:12px}
+  @media (max-width:520px){.opt-card{flex:1 1 100%}}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+  .layout.single{grid-template-columns:1fr}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .panel-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .panel-head h2{font-size:16px;margin:0}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .tools{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+  .btn:hover{border-color:var(--brand-2);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#173fb0;color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary:disabled:hover{background:var(--brand)}
+  .btn.big{font-size:15px;padding:11px 22px}
+
+  /* Selector de asignaturas */
+  .picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .picker select{flex:1 1 260px;min-width:0;font:inherit;font-size:14px;padding:9px 34px 9px 12px;border:1.5px solid var(--brand-2);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231f4fd1' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;color:var(--ink)}
+  .picker .btn.primary{padding:8px 16px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .seg button:hover{color:var(--ink)}
+  .picker .seg{border-color:transparent;background:transparent;padding:0;gap:6px}
+  .picker .seg button{border:1.5px solid;padding:8px 14px;font-size:13px}
+  .picker .seg .o-total{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+  .picker .seg .o-total:hover{background:var(--ok);color:#fff}
+  .picker .seg .o-parcial{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+  .picker .seg .o-parcial:hover{background:var(--warn);color:#fff}
+  .picker .seg button:disabled{opacity:.4;cursor:not-allowed}
+  .picker .seg button:disabled:hover{background:transparent;color:inherit}
+  .seg button[aria-checked="true"].o-parcial{background:var(--warn);color:#fff}
+  .seg button[aria-checked="true"].o-total{background:var(--ok);color:#fff}
+  .feeds{display:flex;flex-wrap:wrap;gap:4px}
+  .sel-feeds{min-height:22px;margin:6px 0 4px;align-items:center}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--na-soft);color:var(--muted)}
+  .tag b{font-weight:700;color:var(--brand)}
+
+  .chips-head{font-size:13px;font-weight:700;margin:16px 0 6px;display:flex;align-items:center;gap:6px}
+  .chips-head .count{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips-empty{color:var(--muted);font-size:13px;border:1.5px dashed var(--line);border-radius:10px;padding:12px;width:100%;text-align:center}
+  .chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 4px 3px 12px;font-size:13px;font-weight:600;border:1px solid}
+  .chip.st-total{background:var(--ok-soft);border-color:#9fd8b8}
+  .chip.st-parcial{background:var(--warn-soft);border-color:#f0c77f}
+  .chip .cr{border:0;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700;color:#fff}
+  .chip.st-total .cr{background:var(--ok)} .chip.st-parcial .cr{background:var(--warn)}
+  .chip .rm{border:0;background:transparent;width:22px;height:22px;border-radius:50%;font-size:16px;line-height:1;color:var(--muted)}
+  .chip .rm:hover{background:rgba(0,0,0,.08);color:var(--no)}
+  .progress-note{font-size:13px;font-weight:600;border-radius:10px;padding:8px 12px;margin:0 0 10px;background:var(--ok-soft);color:var(--ok)}
+  .sim-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+
+  /* Resultado */
+  .sticky{position:sticky;top:12px}
+  @media (max-width:900px){.sticky{position:static}}
+  .dest{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+  .dest b{color:var(--ink)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .tile{border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
+  .tile b{display:block;font-size:28px;line-height:1.1}
+  .tile.ok{background:var(--ok-soft);color:var(--ok)}
+  .tile.warn{background:var(--warn-soft);color:var(--warn)}
+  .grid27{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .c27{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:#fff}
+  .c27 .t{font-weight:700;font-size:13.5px}
+  .c27 .s{font-size:12px;margin-top:4px;color:var(--muted)}
+  .c27 .badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:999px;padding:1px 8px;margin-bottom:4px}
+  .c27.total{background:var(--ok-soft);border-color:#9fd8b8}.c27.total .badge{background:var(--ok)}
+  .c27.parcial{background:var(--warn-soft);border-color:#f0c77f}.c27.parcial .badge{background:var(--warn)}
+  .c27.flash{animation:flash .6s ease}
+  @keyframes flash{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .none{color:var(--muted);text-align:center;padding:20px 10px;border:1.5px dashed var(--line);border-radius:12px}
+
+  .foot{margin-top:18px}
+  .foot .disclaimer{font-size:13.5px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <header class="hero">
+    <small>Analista Programador · Analista en Tecnologías de la Información</small>
+    <h1>Simulador de cambio al Plan 2027 de ATI-AISD</h1>
+    <p>Elegí tu carrera y tu plan actual, indicá las asignaturas que tenés aprobadas y el tipo de crédito obtenido. El simulador te sugiere qué asignaturas del Plan 2027 podrías revalidar.</p>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" stroke="#b26a00" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="#b26a00" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><strong>Resultado orientativo y no vinculante.</strong> Las reválidas sugeridas por este simulador requieren la validación y aprobación de la Coordinación Académica una vez iniciado el trámite de cambio de plan a través de Gestión.</div>
+  </div>
+
+  <div class="step-title"><span class="step-num">1</span>¿Desde qué carrera revalidás?</div>
+  <div class="opts" id="careers" role="group" aria-label="Carrera de origen"></div>
+
+  <div id="planStep"></div>
+  <div id="workspace"></div>
+
+  <div class="foot">
+    <div class="disclaimer" role="note">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#b26a00" stroke-width="2"/><path d="M12 11v5.5M12 7.6v.3" stroke="#b26a00" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><strong>Importante:</strong> este simulador es una herramienta de orientación. El resultado <strong>no es vinculante</strong> y no implica la aprobación automática de ninguna reválida. Todas las reválidas deben ser <strong>validadas y aprobadas por la Coordinación Académica</strong> una vez iniciado el trámite de cambio de plan a través de Gestión.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     DATOS
+     Asignaturas del Plan 2027 (nombres comunes a ambas carreras destino).
+     ============================================================ */
+  var C27 = {
+    fp:"Fundamentos de Programación",
+    pl:"Pensamiento Lógico",
+    iis:"Introducción a la ingeniería de software",
+    iti:"Infraestructura tecnológica e IA",
+    tdi:"Taller de diseño de interfaz y experiencia del usuario",
+    acs:"Implementación de aplicaciones cliente-servidor",
+    bd:"Bases de datos",
+    mdc:"Metodologías de desarrollo colaborativo",
+    tdm:"Taller de desarrollo para dispositivos móviles y GenAI",
+    dsa:"Desarrollo de software asistido por IA",
+    aed:"Algoritmos y Estructuras de datos",
+    ad:"Analítica de datos",
+    gae:"GenAI Application Engineering",
+    dag:"Diseño de aplicaciones con desarrollo agéntico",
+    fs:"Desarrollo Full Stack integrado con IA",
+    pi:"Proyecto Integrador",
+    dev:"DevOps para desarrolladores",
+    bgd:"Electiva: Big Data"
+  };
+
+  /* Reglas de reválida.
+     r(destino, créditoOtorgado, "Asignatura anterior|T", "Otra|P", ...)
+       T = se requiere crédito total en la asignatura anterior
+       P = se requiere crédito parcial
+     (lectura literal del Excel: el crédito del estudiante debe coincidir con el indicado)
+     Si hay varias asignaturas, se requieren TODAS. */
+  function r(target, credit){
+    return {target:target, credit:credit, requires:[].slice.call(arguments, 2).map(function(s){
+      var p = s.split("|"); return {name:p[0], min:p[1]==="T" ? "total" : "parcial"};
+    })};
+  }
+  // Agrega reválida total (T→T) y parcial (P→P) por la misma asignatura
+  function tp(target, name){ return [r(target,"total",name+"|T"), r(target,"parcial",name+"|P")]; }
+  function flat(a){ return [].concat.apply([], a); }
+  function without(rules, ids){ return rules.filter(function(x){ return ids.indexOf(x.target)<0; }); }
+
+  var MDC = "Metodologías de desarrollo colaborativo", P1 = "Programación 1";
+
+  var R_2026 = flat([
+    tp("fp", P1),
+    tp("pl", "Pensamiento Lógico"),
+    tp("iis", MDC),
+    [r("iti","total","Taller de despliegue de aplicaciones|T")],
+    tp("tdi", "Diseño de Interfaz web"),
+    tp("acs", "Programación 2"),
+    tp("bd", "Bases de datos 1"),
+    [r("mdc","total", MDC+"|T", "Taller de Ingeniería de Software|T"),
+     r("mdc","parcial", MDC+"|P", P1+"|P"),
+     r("mdc","parcial", MDC+"|P", P1+"|T")],
+    tp("tdm", "Taller de desarrollo para dispositivos móviles y GenAI"),
+    tp("dsa", "Desarrollo web asistido por IA"),
+    tp("aed", "Algoritmos y Estructuras de datos"),
+    tp("ad", "Bases de datos 2"),
+    [r("gae","total","GenAI Application Engineering|T")],
+    tp("dag", "Diseño de aplicaciones con desarrollo generativo"),
+    tp("fs", "Desarrollo Full Stack integrado con IA"),
+    tp("pi", "Proyecto Integrador"),
+    [r("dev","total","Electiva: DevOps|T")],
+    [r("bgd","total","Electiva: Big Data|T")]
+  ]);
+
+  var R_2024 = flat([
+    tp("fp", P1),
+    tp("pl", "Pensamiento Lógico"),
+    tp("iis", MDC),
+    [r("iti","total","Taller de despliegue de aplicaciones|T")],
+    tp("tdi", "Diseño de Interfaz web"),
+    tp("acs", "Programación 2"),
+    tp("bd", "Bases de datos 1"),
+    [r("mdc","total", MDC+"|T", "Taller de Ingeniería de Software|T"),
+     r("mdc","parcial", MDC+"|P", P1+"|P"),
+     r("mdc","parcial", MDC+"|P", P1+"|T")],
+    [r("tdm","total","Taller de desarrollo para dispositivos móviles|T")],
+    tp("dsa", "Programación 3"),
+    tp("aed", "Algoritmos y Estructuras de datos"),
+    tp("ad", "Bases de datos 2"),
+    tp("dag", "Diseño y desarrollo de aplicaciones"),
+    tp("fs", "Desarrollo Full Stack"),
+    tp("pi", "Proyecto Integrador"),
+    [r("dev","total","Electiva: DevOps|T")],
+    [r("bgd","total","Electiva: Big Data|T")]
+  ]);
+
+  var R_2019 = flat([
+    tp("fp", P1),
+    tp("pl", "Matemática aplicada para computación"),
+    tp("iis", "Ingeniería de Software"),
+    [r("iti","total","Taller de instalación y configuración de aplicaciones|T")],
+    tp("tdi", "Diseño de Interfaz web"),
+    tp("acs", "Programación 2"),
+    tp("bd", "Bases de datos 1"),
+    [r("mdc","parcial","Ingeniería de Software|T", P1+"|T"),
+     r("mdc","parcial","Ingeniería de Software|P", P1+"|T")],
+    [r("tdm","total","Taller de desarrollo para dispositivos móviles|T")],
+    tp("dsa", "Programación 3"),
+    tp("aed", "Algoritmos y estructuras de datos 1"),
+    tp("ad", "Bases de datos 2"),
+    tp("dag", "Diseño y desarrollo de aplicaciones"),
+    tp("pi", "Proyecto Integrador"),
+    [r("dev","total","Electiva: DevOps|T")],
+    [r("bgd","total","Electiva: Big Data|T")]
+  ]);
+
+  // AP Plan 2026: igual que ATI 2026 sin DevOps/Big Data y sin reválida parcial de Proyecto Integrador (según el Excel)
+  // AP: sin reválida parcial del Taller de diseño de interfaz (solo total desde Diseño de Interfaz web)
+  function apRules(rules, extraSinParcial){
+    var sinP = ["tdi"].concat(extraSinParcial || []);
+    return without(rules, ["dev","bgd"]).filter(function(x){ return !(x.credit==="parcial" && sinP.indexOf(x.target)>=0); });
+  }
+  var R_AP_2026 = apRules(R_2026, ["pi"]);
+
+  var CARRERAS = {
+    ati: {
+      short:"ATI", name:"Analista en Tecnologías de la Información",
+      dest:"Analista en Tecnologías de la Información – Plan 2027",
+      planes:[
+        {id:"2026", year:"2024", extra:"act. 2026", rules:R_2026},
+        {id:"2024", year:"2024", rules:R_2024},
+        {id:"2019", year:"2019", rules:R_2019}
+      ]
+    },
+    ap: {
+      short:"AP", name:"Analista Programador",
+      dest:"AI Software Developer – Plan 2027",
+      planes:[
+        {id:"2026", year:"2024", extra:"act. 2026", rules:R_AP_2026},
+        {id:"2024", year:"2024", rules:apRules(R_2024)},
+        {id:"2018", year:"2018", rules:apRules(R_2019)}
+      ]
+    }
+  };
+  var CARRERA_ORDER = ["ap","ati"];
+
+  /* ============================================================
+     ESTADO (siempre arranca vacío)
+     ============================================================ */
+  var state = {carrera:null, plan:null, marks:{}}; // marks[asignatura] = "total" | "parcial"
+  var pick = {i:"", v:""};
+  var simulated = false;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];}); }
+  function carrera(){ return CARRERAS[state.carrera]; }
+  function plan(){ var c = carrera(); if(!c) return null; return c.planes.filter(function(p){ return p.id===state.plan; })[0] || null; }
+  function planLabel(p){ return "Plan "+p.year+(p.extra?" · "+p.extra:""); }
+
+  function oldCourses(){
+    var seen = {}, list = [];
+    plan().rules.forEach(function(rule){
+      rule.requires.forEach(function(q){
+        if(!seen[q.name]){ seen[q.name]={name:q.name, feeds:[], parcial:false}; list.push(seen[q.name]); }
+        if(q.min==="parcial") seen[q.name].parcial = true; // tiene reválida desde crédito parcial
+        if(seen[q.name].feeds.indexOf(rule.target)<0) seen[q.name].feeds.push(rule.target);
+      });
+    });
+    return list;
+  }
+
+  function meets(have, req){ return have === req; }
+
+  /* Devuelve las asignaturas del Plan 2027 revalidables, con el mejor crédito alcanzado */
+  function evaluate(){
+    var best = {}, order = [];
+    plan().rules.forEach(function(rule){
+      var ok = rule.requires.every(function(q){ return meets(state.marks[q.name], q.min); });
+      if(!ok) return;
+      var cur = best[rule.target];
+      if(!cur){ order.push(rule.target); best[rule.target] = rule; }
+      else if(cur.credit==="parcial" && rule.credit==="total") best[rule.target] = rule;
+    });
+    return Object.keys(C27).filter(function(k){ return best[k]; }).map(function(k){
+      var rule = best[k];
+      return {id:k, name:C27[k], credit:rule.credit, detail:"Por "+rule.requires.map(function(q){ return q.name; }).join(" + ")};
+    });
+  }
+
+  /* ============================================================
+     RENDER
+     ============================================================ */
+  var careersEl = document.getElementById("careers");
+  var planStep = document.getElementById("planStep");
+  var ws = document.getElementById("workspace");
+
+  function renderCareers(){
+    careersEl.innerHTML = CARRERA_ORDER.map(function(k){
+      var c = CARRERAS[k];
+      return '<button type="button" class="opt-card" data-carrera="'+k+'" aria-pressed="'+(state.carrera===k)+'">'+
+        '<div class="yr">'+esc(c.name)+' <small>('+c.short+')</small></div></button>';
+    }).join("");
+  }
+
+  function renderPlans(){
+    var c = carrera();
+    if(!c){ planStep.innerHTML = ""; return; }
+    planStep.innerHTML =
+      '<div class="step-title"><span class="step-num">2</span>¿En qué plan estás cursando?</div>'+
+      '<div class="opts" role="group" aria-label="Plan actual">'+
+      c.planes.map(function(p){
+        return '<button type="button" class="opt-card" data-plan="'+p.id+'" aria-pressed="'+(state.plan===p.id)+'">'+
+          '<div class="yr">Plan '+esc(p.year)+(p.extra?' <small>· '+esc(p.extra)+'</small>':'')+'</div></button>';
+      }).join("")+'</div>';
+  }
+
+  function renderWorkspace(prevRes, focusId){
+    var p = plan();
+    if(!p){ ws.innerHTML = ""; notifyHeight(); return; }
+    var m = state.marks, ocs = oldCourses();
+    var options = ocs.map(function(oc, i){
+      return m[oc.name] ? "" : '<option value="'+i+'"'+(String(pick.i)===String(i)?" selected":"")+'>'+esc(oc.name)+'</option>';
+    }).join("");
+    var added = ocs.map(function(oc, i){ return {oc:oc, i:i, v:m[oc.name]}; }).filter(function(x){ return x.v; });
+    var chips = added.length ? added.map(function(x){
+      return '<div class="chip st-'+x.v+'">'+
+        '<span class="nm">'+esc(x.oc.name)+'</span>'+
+        (x.oc.parcial
+          ? '<button type="button" class="cr" data-i="'+x.i+'" title="Cambiar tipo de crédito" aria-label="'+esc(x.oc.name)+': crédito '+x.v+'. Cambiar">'+(x.v==="total"?"Total":"Parcial")+' ⇄</button>'
+          : '<span class="cr">Total</span>')+
+        '<button type="button" class="rm" data-i="'+x.i+'" aria-label="Quitar '+esc(x.oc.name)+'">×</button>'+
+      '</div>';
+    }).join("") : '<div class="chips-empty">Todavía no agregaste asignaturas. Usá el selector de arriba para ir sumando las que tenés aprobadas.</div>';
+    var remaining = ocs.length - added.length;
+
+    ws.innerHTML =
+      '<div class="layout'+(simulated?'':' single')+'">'+
+        '<section>'+
+          '<div class="step-title"><span class="step-num">3</span>Marcá tus asignaturas aprobadas</div>'+
+          '<div class="panel">'+
+            '<div class="panel-head"><h2>'+esc(carrera().short)+' · '+esc(planLabel(p))+'</h2>'+
+              '<div class="tools"><button type="button" class="btn" id="clear">Limpiar</button></div></div>'+
+            '<p class="hint">Elegí una asignatura que tengas aprobada, y hacé clic en el tipo de crédito obtenido para agregarla a la lista de asignaturas aprobadas. Una vez que hayas agregado todas las asignaturas aprobadas en tu plan, hacé clic en "Iniciar simulación". Si una asignatura no figura en la lista, es porque no tiene reválida en el Plan 2027.</p>'+
+            (remaining ?
+            '<div class="picker">'+
+              '<select id="courseSel" aria-label="Asignatura aprobada"><option value="">Elegí una asignatura aprobada…</option>'+options+'</select>'+
+              '<div class="seg'+(pick.i===""?' off':'')+'" role="group" aria-label="Agregar con tipo de crédito">'+
+                '<button type="button" class="o-total" data-v="total" id="addTotal"'+(pick.i===""?' disabled':'')+'>+ Crédito total</button>'+
+                '<button type="button" class="o-parcial" data-v="parcial"'+((pick.i===""||!ocs[pick.i].parcial)?' disabled':'')+(pick.i!==""&&!ocs[pick.i].parcial?' title="Esta asignatura no tiene reválida desde crédito parcial"':'')+'>+ Crédito parcial</button>'+
+              '</div>'+
+            '</div>'
+            :'<div class="progress-note">✓ Agregaste todas las asignaturas de tu plan con reválida.</div>')+
+            '<div class="chips-head">Asignaturas aprobadas <span class="count">'+added.length+'</span></div>'+
+            '<div id="chips" class="chips">'+chips+'</div>'+
+            (simulated ? '' :
+            '<div class="sim-cta">'+
+              '<button type="button" class="btn primary big" id="simBtn"'+(added.length?'':' disabled')+'>▶ Iniciar simulación</button>'+
+              '<span class="hint" style="margin:0">'+(added.length?'Cuando termines de agregar tus asignaturas, iniciá la simulación.':'Agregá al menos una asignatura aprobada para poder simular.')+'</span>'+
+            '</div>')+
+          '</div>'+
+        '</section>'+
+        (simulated ?
+        '<section class="sticky" id="resultsSec">'+
+          '<div class="step-title"><span class="step-num">4</span>Tu resultado en el Plan 2027</div>'+
+          '<div class="panel" id="results" aria-live="polite"></div>'+
+        '</section>' : '')+
+      '</div>';
+
+    var simBtn = document.getElementById("simBtn");
+    if(simBtn) simBtn.addEventListener("click", function(){
+      simulated = true; renderWorkspace();
+      var rs = document.getElementById("resultsSec");
+      if(rs && window.matchMedia("(max-width:900px)").matches) rs.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+    var sel = document.getElementById("courseSel");
+    if(sel){
+      sel.addEventListener("change", function(){ pick.i = sel.value; renderWorkspace(prevRes, pick.i==="" ? "courseSel" : "addTotal"); });
+      ws.querySelectorAll(".picker .seg button").forEach(function(b){
+        b.addEventListener("click", function(){
+          if(pick.i==="") return;
+          var prev = evaluate();
+          m[ocs[pick.i].name] = b.dataset.v; pick = {i:"", v:""};
+          renderWorkspace(prev, "courseSel");
+        });
+      });
+    }
+    ws.querySelectorAll(".chip button.cr").forEach(function(b){
+      b.addEventListener("click", function(){
+        var prev = evaluate(), n = ocs[+b.dataset.i].name;
+        m[n] = m[n]==="total" ? "parcial" : "total"; renderWorkspace(prev);
+      });
+    });
+    ws.querySelectorAll(".chip .rm").forEach(function(b){
+      b.addEventListener("click", function(){
+        var prev = evaluate(); delete m[ocs[+b.dataset.i].name]; renderWorkspace(prev, "courseSel");
+      });
+    });
+    document.getElementById("clear").addEventListener("click", function(){
+      state.marks = {}; pick = {i:"", v:""}; simulated = false; renderWorkspace(null, "courseSel");
+    });
+    if(focusId){ var f = document.getElementById(focusId); if(f) f.focus({preventScroll:true}); }
+    if(simulated) renderResults(prevRes); else notifyHeight();
+  }
+
+  function renderResults(prev){
+    var res = evaluate();
+    var prevMap = {}; (prev||[]).forEach(function(x){ prevMap[x.id]=x.credit; });
+    var nT = res.filter(function(x){ return x.credit==="total"; }).length, nP = res.length - nT;
+
+    var html = '<div class="dest">Carrera destino: <b>'+esc(carrera().dest)+'</b></div>';
+    if(!res.length){
+      html += '<div class="none"><b>Con las asignaturas indicadas no surgen reválidas</b> para el Plan 2027.</div>';
+    } else {
+      html +=
+        '<div class="tiles">'+
+          '<div class="tile ok"><b>'+nT+'</b>con crédito total</div>'+
+          '<div class="tile warn"><b>'+nP+'</b>con crédito parcial</div>'+
+        '</div>'+
+        '<div class="grid27">'+
+        res.map(function(x){
+          var changed = prev && prevMap[x.id]!==x.credit;
+          return '<div class="c27 '+x.credit+(changed?' flash':'')+'">'+
+            '<span class="badge">'+(x.credit==="total"?"Crédito total":"Crédito parcial")+'</span>'+
+            '<div class="t">'+esc(x.name)+'</div>'+
+            '<div class="s">'+esc(x.detail)+'</div></div>';
+        }).join("")+
+        '</div>';
+    }
+    document.getElementById("results").innerHTML = html;
+    notifyHeight();
+  }
+
+  careersEl.addEventListener("click", function(e){
+    var b = e.target.closest(".opt-card"); if(!b) return;
+    if(state.carrera !== b.dataset.carrera){ state = {carrera:b.dataset.carrera, plan:null, marks:{}}; pick = {i:"", v:""}; simulated = false; }
+    renderCareers(); renderPlans(); renderWorkspace();
+  });
+  planStep.addEventListener("click", function(e){
+    var b = e.target.closest(".opt-card"); if(!b) return;
+    if(state.plan !== b.dataset.plan){ state.plan = b.dataset.plan; state.marks = {}; pick = {i:"", v:""}; simulated = false; }
+    renderPlans(); renderWorkspace();
+  });
+
+  /* Alto automático para iframes */
+  function notifyHeight(){
+    if(window.parent === window) return;
+    requestAnimationFrame(function(){
+      try { window.parent.postMessage({type:"simulador-cambio-plan:height", height:document.documentElement.scrollHeight}, "*"); } catch(e){}
+    });
+  }
+  window.addEventListener("resize", notifyHeight);
+  window.addEventListener("load", notifyHeight);
+
+  renderCareers(); renderPlans(); renderWorkspace();
+})();
+</script>
+</body>
+</html>

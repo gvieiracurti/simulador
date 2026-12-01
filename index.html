@@ -61,6 +61,8 @@
   .btn.primary:hover{background:#173fb0;color:#fff}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn.primary:disabled:hover{background:var(--brand)}
+  .btn.clear{border:1.5px solid var(--brand);color:var(--brand);background:var(--brand-soft);padding:7px 16px}
+  .btn.clear:hover{background:var(--brand);border-color:var(--brand);color:#fff}
   .btn.big{font-size:15px;padding:11px 22px}
 
   /* Selector de asignaturas */
@@ -131,7 +133,7 @@
   <header class="hero">
     <small>Analista Programador · Analista en Tecnologías de la Información</small>
     <h1>Simulador de cambio al Plan 2027 de ATI-AISD</h1>
-    <p>Elegí tu carrera y tu plan actual, indicá las asignaturas que tenés aprobadas y el tipo de crédito obtenido. El simulador te sugiere qué asignaturas del Plan 2027 podrías revalidar.</p>
+    <p>Elegí tu carrera y tu plan actual. Luego seleccioná todas las asignaturas que tenés aprobadas en tu plan, indicando el tipo de crédito obtenido. Al hacer clic en "Iniciar simulación", el simulador te sugiere qué asignaturas del Plan 2027 son candidatas a revalidar.</p>
   </header>
 
   <div class="disclaimer" role="note">
@@ -205,13 +207,13 @@
     tp("pl", "Pensamiento Lógico"),
     tp("iis", MDC),
     [r("iti","total","Taller de despliegue de aplicaciones|T")],
-    tp("tdi", "Diseño de Interfaz web"),
+    [r("tdi","total","Diseño de Interfaz web|T")],
     tp("acs", "Programación 2"),
     tp("bd", "Bases de datos 1"),
     [r("mdc","total", MDC+"|T", "Taller de Ingeniería de Software|T"),
      r("mdc","parcial", MDC+"|P", P1+"|P"),
      r("mdc","parcial", MDC+"|P", P1+"|T")],
-    tp("tdm", "Taller de desarrollo para dispositivos móviles y GenAI"),
+    [r("tdm","total","Taller de desarrollo para dispositivos móviles y GenAI|T")],
     tp("dsa", "Desarrollo web asistido por IA"),
     tp("aed", "Algoritmos y Estructuras de datos"),
     tp("ad", "Bases de datos 2"),
@@ -228,7 +230,7 @@
     tp("pl", "Pensamiento Lógico"),
     tp("iis", MDC),
     [r("iti","total","Taller de despliegue de aplicaciones|T")],
-    tp("tdi", "Diseño de Interfaz web"),
+    [r("tdi","total","Diseño de Interfaz web|T")],
     tp("acs", "Programación 2"),
     tp("bd", "Bases de datos 1"),
     [r("mdc","total", MDC+"|T", "Taller de Ingeniería de Software|T"),
@@ -250,7 +252,7 @@
     tp("pl", "Matemática aplicada para computación"),
     tp("iis", "Ingeniería de Software"),
     [r("iti","total","Taller de instalación y configuración de aplicaciones|T")],
-    tp("tdi", "Diseño de Interfaz web"),
+    [r("tdi","total","Diseño de Interfaz web|T")],
     tp("acs", "Programación 2"),
     tp("bd", "Bases de datos 1"),
     [r("mdc","parcial","Ingeniería de Software|T", P1+"|T"),
@@ -266,9 +268,8 @@
   ]);
 
   // AP Plan 2026: igual que ATI 2026 sin DevOps/Big Data y sin reválida parcial de Proyecto Integrador (según el Excel)
-  // AP: sin reválida parcial del Taller de diseño de interfaz (solo total desde Diseño de Interfaz web)
-  function apRules(rules, extraSinParcial){
-    var sinP = ["tdi"].concat(extraSinParcial || []);
+  function apRules(rules, sinParcial){
+    var sinP = sinParcial || [];
     return without(rules, ["dev","bgd"]).filter(function(x){ return !(x.credit==="parcial" && sinP.indexOf(x.target)>=0); });
   }
   var R_AP_2026 = apRules(R_2026, ["pi"]);
@@ -389,7 +390,7 @@
           '<div class="step-title"><span class="step-num">3</span>Marcá tus asignaturas aprobadas</div>'+
           '<div class="panel">'+
             '<div class="panel-head"><h2>'+esc(carrera().short)+' · '+esc(planLabel(p))+'</h2>'+
-              '<div class="tools"><button type="button" class="btn" id="clear">Limpiar</button></div></div>'+
+              '<div class="tools"><button type="button" class="btn clear" id="clear" title="Quitar todas las asignaturas agregadas">Limpiar</button></div></div>'+
             '<p class="hint">Elegí una asignatura que tengas aprobada, y hacé clic en el tipo de crédito obtenido para agregarla a la lista de asignaturas aprobadas. Una vez que hayas agregado todas las asignaturas aprobadas en tu plan, hacé clic en "Iniciar simulación". Si una asignatura no figura en la lista, es porque no tiene reválida en el Plan 2027.</p>'+
             (remaining ?
             '<div class="picker">'+
